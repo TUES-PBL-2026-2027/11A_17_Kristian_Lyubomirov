@@ -1,0 +1,39 @@
+flowchart LR
+    subgraph Client["Client device"]
+        APP["Mobile app<br/>React Native, Expo, TypeScript"]
+    end
+
+    subgraph Host["Cloud VM (provider not selected) - Docker Compose"]
+        PROXY["Reverse proxy<br/>TLS termination"]
+        subgraph Backend["Backend API (Java, Spring Boot)"]
+            API["API layer<br/>controllers, DTOs"]
+            SVC["Service layer<br/>business logic, transactions"]
+            REPO["Data access layer<br/>repositories"]
+            API --> SVC --> REPO
+        end
+        ING["Event Ingestion Service<br/>scheduler, source adapters"]
+        DB[("PostgreSQL<br/>with PostGIS")]
+        FILES[("File storage<br/>option not selected")]
+    end
+
+    subgraph External["External services"]
+        SRC["Event sources<br/>not selected"]
+        PUSH["Push notification service"]
+        MAIL["Email service<br/>not selected"]
+        MAPS["Maps provider<br/>planned, not selected"]
+        WEATHER["Weather API<br/>future"]
+        AI["AI API<br/>future"]
+    end
+
+    APP -->|"HTTPS REST"| PROXY
+    APP <-->|"WebSocket over TLS"| PROXY
+    PROXY --> API
+    REPO -->|"JDBC"| DB
+    SVC --> FILES
+    ING -->|"JDBC"| DB
+    ING -->|"HTTPS"| SRC
+    SVC -->|"HTTPS"| PUSH
+    SVC -->|"SMTP or HTTPS"| MAIL
+    APP -.->|"planned"| MAPS
+    SVC -.->|"future"| WEATHER
+    SVC -.->|"future"| AI

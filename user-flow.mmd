@@ -1,0 +1,45 @@
+flowchart TD
+    Start(["Open the app"]) --> Auth{"Signed in?"}
+    Auth -->|"Yes"| Home
+    Auth -->|"No"| Choose{"Has an account?"}
+    Choose -->|"No"| Reg["Register<br/>email, password, username"]
+    Choose -->|"Yes"| Login["Sign in"]
+    Reg --> Interests["Select interests<br/>at least one"]
+    Interests --> Home
+    Login --> Home["Home: Discover"]
+
+    Home --> Search["Search and filter<br/>events and activities"]
+    Home --> Create["Create activity"]
+    Home --> Calendar["Calendar"]
+    Home --> Friends["Friends"]
+    Home --> Notif["Notifications"]
+
+    Search --> Kind{"Item type"}
+    Kind -->|"Event"| EventDetails["Event details"]
+    Kind -->|"Activity"| ActivityDetails["Activity details"]
+
+    EventDetails --> EventAction{"Action"}
+    EventAction -->|"Save"| Saved["Added to saved events"]
+    EventAction -->|"Going"| Going["Marked as going<br/>shown in calendar"]
+    EventAction -->|"Plan together"| Create
+
+    ActivityDetails --> Places{"Free places?"}
+    Places -->|"No"| Full["Shown as full"]
+    Places -->|"Yes"| Approval{"Approval required?"}
+    Approval -->|"No"| Member["Joined"]
+    Approval -->|"Yes"| Pending["Request sent<br/>waiting for organizer"]
+    Pending -->|"Approved"| Member
+    Member --> Lobby["Connect Lobby<br/>participants and group chat"]
+
+    Create --> Form["Fill in details<br/>title, date, place, capacity, visibility"]
+    Form --> Valid{"Data valid?"}
+    Valid -->|"No"| Form
+    Valid -->|"Yes"| Created["Activity created<br/>lobby created automatically"]
+    Created --> Lobby
+
+    Calendar --> Lobby
+    Notif --> Lobby
+
+    Friends --> Find["Find user by username"]
+    Find --> Request["Send friend request"]
+    Request --> Notify["Other user receives a notification"]
