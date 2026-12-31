@@ -3,14 +3,37 @@ services:
     image: postgres:16-alpine
     container_name: lynk-postgres
     environment:
-      POSTGRES_DB: lynk_db
-      POSTGRES_USER: lynk_user
-      POSTGRES_PASSWORD: lynk_dev_password
+      POSTGRES_DB: ${POSTGRES_DB:-lynk_db}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in your shell or local .env file}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your shell or local .env file}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./databases/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./databases/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      - lynk-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-lynk_db}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:?Set POSTGRES_USER in your shell or local .env file}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your shell or local .env file}
+      LYNK_JWT_SECRET: ${LYNK_JWT_SECRET:-}
+      LYNK_CORS_ALLOWED_ORIGINS: ${LYNK_CORS_ALLOWED_ORIGINS:-http://localhost:8081,http://localhost:19006}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks:
       - lynk-net
 

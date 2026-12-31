@@ -47,6 +47,17 @@ CREATE TABLE IF NOT EXISTS interests (
     category VARCHAR(50) NOT NULL
 );
 
+INSERT INTO interests (name, category) VALUES
+    ('Футбол', 'Спорт'),
+    ('Туризъм', 'Активности'),
+    ('Музика', 'Музика'),
+    ('Театър', 'Култура'),
+    ('Технологии', 'Технологии'),
+    ('Кулинария', 'Храна'),
+    ('Настолни игри', 'Игри'),
+    ('Фотография', 'Изкуство')
+ON CONFLICT (name) DO NOTHING;
+
 -- ============================================================
 -- 4. USER_INTERESTS (N:M между USERS и INTERESTS)
 -- ============================================================
@@ -105,10 +116,10 @@ CREATE TABLE IF NOT EXISTS activity_participants (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     activity_id UUID NOT NULL REFERENCES activities(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    status VARCHAR(20) NOT NULL DEFAULT 'JOINED'
-        CHECK (status IN ('PENDING', 'JOINED', 'LEFT', 'REMOVED')),
+    status VARCHAR(20) NOT NULL DEFAULT 'JOINED',
     joined_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    CONSTRAINT uq_activity_user UNIQUE (activity_id, user_id)
+    CONSTRAINT uq_activity_user UNIQUE (activity_id, user_id),
+    CONSTRAINT chk_activity_participants_status CHECK (status IN ('PENDING', 'JOINED', 'LEFT', 'INVITED', 'REMOVED'))
 );
 
 -- ============================================================
