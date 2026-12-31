@@ -18,16 +18,16 @@ public class Activity {
     @Column(name = "event_id")
     private UUID eventId;
 
-    @Column(nullable = false, length = 200)
+    @Column(nullable = false, length = 120)
     private String title;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String description;
 
-    @Column(nullable = false, length = 80)
+    @Column(nullable = false, length = 50)
     private String category;
 
-    @Column(name = "location_name", nullable = false, length = 200)
+    @Column(name = "location_name", nullable = false, length = 120)
     private String locationName;
 
     @Column(name = "start_time", nullable = false)
@@ -54,8 +54,8 @@ public class Activity {
 
     public Activity(UUID creatorId, UUID eventId, String title, String description,
                     String category, String locationName, OffsetDateTime startTime, int maxParticipants) {
-        if (maxParticipants < 2 || maxParticipants > 100) {
-            throw new IllegalArgumentException("maxParticipants must be between 2 and 100");
+        if (maxParticipants < 2 || maxParticipants > 200) {
+            throw new IllegalArgumentException("maxParticipants must be between 2 and 200");
         }
         this.creatorId = creatorId;
         this.eventId = eventId;
@@ -83,6 +83,26 @@ public class Activity {
         if (this.status == ActivityStatus.FULL) {
             this.status = ActivityStatus.OPEN;
         }
+    }
+
+    public void update(String title, String description, String category, String locationName,
+                       OffsetDateTime startTime, int maxParticipants, String visibility, Boolean requiresApproval) {
+        if (maxParticipants < 2 || maxParticipants > 200) {
+            throw new IllegalArgumentException("maxParticipants must be between 2 and 200");
+        }
+        this.title = title;
+        this.description = description;
+        this.category = category;
+        this.locationName = locationName;
+        this.startTime = startTime;
+        this.maxParticipants = maxParticipants;
+        if (visibility != null) this.visibility = visibility;
+        if (requiresApproval != null) this.requiresApproval = requiresApproval;
+    }
+
+    public void configure(String visibility, Boolean requiresApproval) {
+        if (visibility != null) this.visibility = visibility;
+        if (requiresApproval != null) this.requiresApproval = requiresApproval;
     }
 
     public UUID getId() { return id; }
